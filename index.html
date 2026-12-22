@@ -53,7 +53,7 @@ function sec(ms){var a=Math.abs(ms)/1000;return (ms<0?'−':ms>0?'＋':'±')+a.t
 function sug(){shr();var B=$('sug'),S=dstat(),A=astat(),g=wms(TW),o=wms(OW);B.innerHTML='';var add=function(t,cls,par){var e=d.createElement('div');if(cls){e.className=cls;}e.textContent=t;(par||B).appendChild(e);return e;};
 var L,why;if(S.on>=3){L=S.om;why='この端末の記録 '+S.on+'回の平均（ばらつき ±'+S.osd+'ms）'+(S.onpm?'・0時直後の混み具合で補正済み':'');}else if(S.n>=3){L=S.m;why=(S.oth?'この端末 '+S.own+'回＋同じ機種の他の端末 '+S.oth+'回':'この端末の記録 '+S.n+'回')+'の平均（この端末だけで3回たまると、この端末だけの平均に切り替わります）'+(S.npm?'（0時直後の混み具合で補正済み）':'');}else if(A.n>=3){var O=mOffset();if(O.n>=3){L=Math.max(0,A.m+O.m);why='みんなの記録 '+A.n+'件の中央値 約'+A.m+'ms ＋ '+(O.k==='own'?'この端末':O.k==='dk'?'この機種（'+DK+'）':DV+' 全体')+'のクセ '+(O.m>=0?'+':'')+O.m+'ms（他のキャンペーンも含めた記録 '+O.n+'回から）';}else{L=A.m;why='みんなの記録 '+A.n+'件の中央値（この端末の記録がまだ'+S.n+'回のため）';}}else if(NET){L=lag();why='今測った通信の速さからの見込み';}else{var mt=/^(\d+):(\d+):(\d+)\.(\d+)$/.exec(c.t||''),ct=mt?((+mt[1]*60+ +mt[2])*60+ +mt[3])*1000+ +mt[4]:g;L=((g-ct)%864e5+864e5)%864e5;if(L>43200000){L=0;}why='このキャンペーンの初期値（記録がたまると過去の平均に切り替わります）';}
 var tgtAt=(function(){var n=Date.now(),t0=jd(n),ms=(n+9*36e5)%864e5;return n+(((g-ms)%864e5)+864e5)%864e5;})(),PT=npat(tgtAt),PO=patOff(PT),pnote;if(PO.m!=null&&why.indexOf('今測った')<0){L=Math.max(0,L+PO.m);pnote='今夜は「'+PATN[PT]+'」：同じパターンの夜 '+PO.n+'件から '+(PO.m>=0?'+':'')+PO.m+'ms 補正';}else{pnote='今夜は「'+PATN[PT]+'」'+(PO.m==null?'（同じパターンの記録がまだ少ないため補正なし）':'');}
-var rec=dms(g-L),cardo=d.createElement('div');cardo.className='rec';B.appendChild(cardo);add('おすすめの開く時刻','rl',cardo);add(rec,'rt',cardo);add('目標 '+getW(TW)+' より '+(L/1000).toFixed(3)+'秒早く開きます（届くまでの遅れ 約'+(L/1000).toFixed(3)+'秒を想定）','rs',cardo);add('根拠：'+why,'rw',cardo);add(pnote,'rw',cardo);if(c.sp){add(isAuto()?'今夜の目標は自動です（当たりやすい時刻を調べるため、0時の60〜20ms前で毎晩変わります）':'目標時刻は手動の設定です（自動に戻すには、目標時刻の下の「今夜の自動」を押してください）','rw',cardo);}
+var rec=dms(g-L),cardo=d.createElement('div');cardo.className='rec';B.appendChild(cardo);add('おすすめの開く時刻','rl',cardo);add(rec,'rt',cardo);add('目標 '+getW(TW)+' より '+(L/1000).toFixed(3)+'秒早く開きます（届くまでの遅れ 約'+(L/1000).toFixed(3)+'秒を想定）','rs',cardo);add('根拠：'+why,'rw',cardo);add(pnote,'rw',cardo);if(c.sp){add(isAuto()?'今夜の目標は自動です（当たりやすい時刻を調べるため、0時の'+c.sp[0]+'〜'+c.sp[c.sp.length-1]+'ms前で毎晩変わります）':'目標時刻は手動の設定です（自動に戻すには、目標時刻の下の「今夜の自動」を押してください）','rw',cardo);}
 var cur=getW(OW);if(cur===rec){add('✓ この時刻で設定されています','rok',cardo);}else{var bt=d.createElement('button');bt.type='button';bt.className='rbt';bt.textContent='この時刻で設定する（今の設定 '+cur+' から '+sec(((((g-L)-o)%864e5)+864e5+432e5)%864e5-432e5)+'）';bt.onclick=function(){if(fireAt){return;}setW(OW,rec);sug();};if(fireAt){bt.disabled=true;}cardo.appendChild(bt);}
 var arr=o+L,diff=((arr-g+432e5)%864e5+864e5)%864e5-432e5;var p2=add('今の設定（開く '+cur+'）だと、届くのは '+dms(arr)+' ごろ（目標より ','mu2');var sp=d.createElement('span');sp.className=Math.abs(diff)>30?'warn':'';sp.textContent=(diff>0?diff+'ms 遅い':diff<0?(-diff)+'ms 早い':'ぴったり');p2.appendChild(sp);p2.appendChild(d.createTextNode('）'));
 if(NET){add('今の通信：1往復 '+NET.r+'ms','mu2');}else if(W.__MF){add('今の通信の速さは測れませんでした（おすすめには影響しません）','mu2');}if(S.n>=3&&S.n<10){add('この端末の記録が あと'+(10-S.n)+'回ほどたまると、平均がもっと安定します','mu2');}else if(S.n<3){add('この端末の記録：'+S.n+'回（3回以上で、この端末の平均からおすすめを出します）','mu2');}}
@@ -105,7 +105,7 @@ sug();render();wonGuard();sync();measure();shload();(function(){var pd=lget('byo
 var DB='https://byoshi-b08ee-default-rtdb.asia-southeast1.firebasedatabase.app';
 var MM='https://c.cocacola.co.jp/spn/mmaid/cp/2026juice/iw.htm?O5d=',GE='https://www.georgia.jp/spn/georgia_202609/iw.htm?v9T=',EP='https://www.cocacola.jp/spn/epl2026/iw.htm?8xP=',SW='https://www.cocacola.jp/spn/winter2026/iw.htm?HKT=',KH='https://c.cocacola.co.jp/spn/kochakaden/cp2026spring/iw.htm?M0j=';
 var GROUPS=[
- {g:'ミニッツメイド・Qoo（12/1〜2/7）',sp:1,o:'23:59:59.955',items:[
+ {g:'ミニッツメイド・Qoo（12/1〜2/7）',sp:[60,50,40,30,20],o:'23:59:59.955',items:[
   {n:'Coke ON ドリンクチケット',p:1,u:MM+40,multi:1},{n:'選べるデジタルポイント 楽天ポイント（最大1,000円分）',p:1,u:MM+34},{n:'選べるデジタルポイント PayPayポイント（最大1,000円分）',p:1,u:MM+37},{n:'Qooぬいぐるみキーホルダー',p:3,u:MM+41},{n:'ミニッツメイド オリジナルフリース（Mサイズ）',p:3,u:MM+45},{n:'ミニッツメイド オリジナルフリース（Lサイズ）',p:3,u:MM+46},{n:'Qoo カプセルマシン',p:8,u:MM+43},{n:'Toffy オートスープブレンダー',p:8,u:MM+42}]},
  {g:'ジョージア（ジョジョ コラボ）',o:'00:00:01.955',tg:'00:00:02.000',items:[
   {n:'Coke ON ドリンクチケット',p:1,u:GE+1,multi:1},{n:'タンブラー ジョニィ・ジョースター',p:5,u:GE+2},{n:'タンブラー ジャイロ・ツェペリ',p:5,u:GE+3},{n:'タンブラー ディエゴ・ブランドー',p:5,u:GE+4},{n:'タンブラー ルーシー・スティール',p:5,hl:1,u:GE+5},{n:'タンブラー ジョナサン・ジョースター',p:5,u:GE+6},{n:'タンブラー ジョセフ・ジョースター',p:5,hl:1,u:GE+7},{n:'タンブラー 空条承太郎',p:5,hl:1,u:GE+8},{n:'タンブラー 東方仗助',p:5,u:GE+9},{n:'タンブラー ジョルノ・ジョバァーナ',p:5,u:GE+10},{n:'タンブラー 空条徐倫',p:5,hl:1,u:GE+11},{n:'コラボウォームジャケット',p:10,u:GE+12},{n:'もう一回抽選する（再抽選・ボタン版で押す）',p:0,u:'https://www.georgia.jp/spn/georgia_202609/result.htm 再抽選',multi:1,rd:1,o:'00:00:00.955',tg:'00:01:00.000'}]},
@@ -123,7 +123,7 @@ var GROUPS=[
   {n:'BRUNO 2WAY ストロータンブラー クロミ',p:5,u:KH+19},
   {n:'BRUNO 2WAY ストロータンブラー はぴだんぶい',p:5,u:KH+20},
   {n:'応募ページ（zko.jp/736f97）',p:0,u:'https://zko.jp/736f97',multi:1}]},
- {g:'コカ・コーラ（プレミアリーグ）',sp:1,o:'00:00:00.000',items:[
+ {g:'コカ・コーラ（プレミアリーグ）',sp:[30,20,10,0],o:'00:00:00.000',items:[
   {n:'Coke ON ドリンクチケット',p:1,u:EP+1,multi:1},{n:'クルーソックス ブラック',p:1,u:EP+2},{n:'クルーソックス ネイビー',p:1,u:EP+3},{n:'クルーソックス ホワイト',p:1,u:EP+4},{n:'ポイント獲得QR（zko.jp/3969a4）',p:0,u:'https://zko.jp/3969a4',multi:1}]},
  {g:'コカ・コーラ（冬）ギフトコース',o:'00:00:00.000',items:[
   {n:'PayPayポイント500',p:1,u:SW+1,multi:1},{n:'ソウ・エクスペリエンス 旅と体験のギフト',p:7,u:SW+2},{n:'オーディオテクニカ ワイヤレスヘッドホン',p:7,u:SW+3},{n:'PayPayポイント10,000',p:10,u:SW+4},{n:'ソウ・エクスペリエンス 温泉＆スパギフト',p:12,u:SW+5},{n:'ECLEAR フレッシュガンインパクトモデル',p:15,u:SW+6},{n:'PayPayポイント15,000',p:15,u:SW+7},{n:'Ninja Crispi',p:20,u:SW+8},{n:'パナソニック ヘアードライヤー ナノケア',p:35,u:SW+9},{n:'Nintendo Switch 2',p:55,u:SW+10}]},
@@ -135,12 +135,11 @@ var HIDE=[];
 (function(){
  function g(k,v){try{var s=localStorage.getItem(k);return s?JSON.parse(s):v;}catch(e){return v;}}
  var GH=g('byoshi_ghide',[]);var MYH=g('byoshi_hide',[]).concat(GH);var ALLG=GROUPS.map(function(gr){return {g:gr.g,o:gr.o,tg:gr.tg,cu:gr.cu,sp:gr.sp,items:gr.items.filter(function(it){return HIDE.indexOf(it.n)<0;})};}).filter(function(gr){return gr.items.length;});var VIS=ALLG.map(function(gr){return {g:gr.g,o:gr.o,tg:gr.tg,cu:gr.cu,sp:gr.sp,items:gr.items.filter(function(it){return MYH.indexOf(it.u)<0;})};}).filter(function(gr){return gr.items.length;});if(!VIS.length){VIS=ALLG;}
- var sel=g('byoshi_sel',''),all=[];VIS.forEach(function(gr){gr.items.forEach(function(it){all.push({u:it.u,n:it.n,s:gr.g,o:it.o||gr.o,tg:it.tg||gr.tg,rd:it.rd,sp:gr.sp&&it.p>0?1:0});});});g('byoshi_custom',[]).forEach(function(it){all.push({u:it.u,n:it.n,s:''});});
+ var sel=g('byoshi_sel',''),all=[];VIS.forEach(function(gr){gr.items.forEach(function(it){all.push({u:it.u,n:it.n,s:gr.g,o:it.o||gr.o,tg:it.tg||gr.tg,rd:it.rd,sp:it.p>0&&gr.sp||0});});});g('byoshi_custom',[]).forEach(function(it){all.push({u:it.u,n:it.n,s:''});});
  var cur=null;for(var i=0;i<all.length;i++){if(all[i].u===sel){cur=all[i];}}if(!cur){cur=all[0];}
- // 目標のばらつき（sp:1 のグループだけ）：0時の60〜20ms前を10ms刻みの5段階。端末ごとに違い、毎晩1段ずつ入れ替わる
- var SPO=[60,50,40,30,20];
- if(cur.sp){var dx=g('byoshi_dix',null);if(typeof dx!=='number'){dx=Math.floor(Math.random()*SPO.length);try{localStorage.setItem('byoshi_dix',JSON.stringify(dx));}catch(e){}}
-  var nt=Math.floor((Date.now()+9*36e5)/864e5),of=SPO[(dx+nt)%SPO.length],tm=function(ms){return '23:59:59.'+(1000-ms);};cur.tg=tm(of);cur.o=tm(of+50);}
+ // 目標のばらつき：グループの sp に「0時の何ms前を狙うか」の候補を並べる。端末ごとに違い、毎晩1段ずつ入れ替わる
+ if(cur.sp){var SPO=cur.sp;var dx=g('byoshi_dix',null);if(typeof dx!=='number'){dx=Math.floor(Math.random()*60);try{localStorage.setItem('byoshi_dix',JSON.stringify(dx));}catch(e){}}
+  var nt=Math.floor((Date.now()+9*36e5)/864e5),of=SPO[(dx+nt)%SPO.length],tm=function(ms){return ms>0?'23:59:59.'+(1000-ms):'00:00:00.000';};cur.tg=tm(of);cur.o=tm(of+50);}
  RUN({sp:cur.sp,db:DB,rd:cur.rd,t:cur.o||'00:00:00.000',g:cur.tg||'00:00:00.000',u:cur.u,n:(cur.s?cur.s+' ':'')+cur.n,off:0,groups:VIS,allGroups:ALLG,gh:GH});
  (function(){try{fetch(DB+'/cfg/hide.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var nu=((j&&j.u)||[]).filter(function(x){return x!=='_';});if(JSON.stringify(nu.slice().sort())!==JSON.stringify(GH.slice().sort())){localStorage.setItem('byoshi_ghide',JSON.stringify(nu));location.reload();}}).catch(function(){});}catch(e){}})();
 })();
