@@ -4,7 +4,7 @@
 <script>
 (function(){try{if(/\bLine\//i.test(navigator.userAgent)&&location.search.indexOf('openExternalBrowser')<0&&!sessionStorage.getItem('byoshi_oeb')){sessionStorage.setItem('byoshi_oeb','1');location.replace(location.origin+location.pathname+'?openExternalBrowser=1'+location.hash);}}catch(e){}})();
 function RUN(c){
-var VER='2.0.0';
+var VER='2.0.1';
 var d=document,W=window,LS=null;try{LS=W.localStorage;}catch(e){}
 function lget(k,v){try{var s=LS&&LS.getItem(k);return s?JSON.parse(s):v;}catch(e){return v;}}
 function lset(k,v){try{if(LS){LS.setItem(k,JSON.stringify(v));}}catch(e){}}
@@ -124,14 +124,14 @@ host.innerHTML='<div class="bq-nav"><button type="button" id="bq-m1">単発予�
 +'<label class="bq-f">目標時刻（サーバーに届けたい時刻）<input id="bq-goal" maxlength="12" autocomplete="off" spellcheck="false"></label>'
 +'<div class="bq-2"><label class="bq-f">開く日<input id="bq-d" type="date" autocomplete="off"></label><label class="bq-f">開く時刻<input id="bq-t" maxlength="12" autocomplete="off" spellcheck="false" placeholder="23:59:59.950"></label></div>'
 +'<div class="bq-n" id="bq-rec"></div><div class="bq-b"><button type="button" id="bq-ur">おすすめの時刻を入れる</button><button type="button" id="bq-5">30秒後（テスト用）</button></div>'
-+'<div class="bq-2" id="bq-rp"><label class="bq-f">回数（1〜100）<input id="bq-n" type="number" autocomplete="off" min="1" max="100" step="1" value="1" inputmode="numeric"></label><label class="bq-f" id="bq-gw">間隔（ミリ秒、0＝同時刻）<input id="bq-v" type="number" autocomplete="off" min="0" max="86400000" step="1" value="60000" inputmode="numeric"></label></div>'
-+'<div class="bq-b" id="bq-ps"><button type="button" data-v="0">同時刻</button><button type="button" data-v="1">1ms</button><button type="button" data-v="10">10ms</button><button type="button" data-v="100">100ms</button><button type="button" data-v="1000">1秒</button><button type="button" data-v="60000">1分</button></div>'
++'<div class="bq-2" id="bq-rp"><label class="bq-f">回数（1〜100）<input id="bq-n" type="number" autocomplete="off" min="1" max="100" step="1" value="1" inputmode="numeric"></label><label class="bq-f" id="bq-gw">間隔（ミリ秒、15000＝15秒以上）<input id="bq-v" type="number" autocomplete="off" min="15000" max="86400000" step="1" value="60000" inputmode="numeric"></label></div>'
++'<div class="bq-b" id="bq-ps"><button type="button" data-v="15000">15秒</button><button type="button" data-v="30000">30秒</button><button type="button" data-v="60000">1分</button><button type="button" data-v="300000">5分</button></div>'
 +'<div class="bq-n" id="bq-pv"></div><button type="button" id="bq-add">予約に追加</button><button type="button" id="bq-ue" class="bq-s" hidden>編集をやめる</button><div class="st" id="bq-fm" role="status"></div></div>'
 +'<div class="bq-c"><div class="bq-h"><div class="lab">予約一覧 <small>この端末だけに保存</small></div><small id="bq-tot"></small></div><div class="left" id="bq-left"></div><div class="st" id="bq-ms" role="status"></div>'
 +'<div id="bq-ask" class="bq-ask" hidden><div id="bq-at"></div><button type="button" id="bq-ay">この内容で開始</button><button type="button" id="bq-an" class="bq-s">やめる</button></div>'
 +'<button type="button" id="bq-live">本番の予約を開始</button><button type="button" id="bq-test" class="bq-s">テスト（ページは開かない）</button>'
 +'<div class="bq-l" id="bq-l"></div><div class="bq-b"><button type="button" id="bq-ca">待機中をすべて取消</button><button type="button" id="bq-cl">終わった予約を消す</button><button type="button" id="bq-csv">CSVで保存</button></div>'
-+'<div class="bq-n">本番は1件ずつページを開きます。結果を見たら、ブラウザの「戻る」でこの画面に戻ってください。次の予約が続きます。前の予約から15秒以内の予約は、本番では開けません（テストは1ms間隔・同時刻でもできます）。</div>'
++'<div class="bq-n">本番は1件ずつページを開きます。結果を見たら、ブラウザの「戻る」でこの画面に戻ってください。次の予約が続きます。予約どうしは15秒以上あけてください（それより近い予約は登録できません）。次の時刻までに戻れないと、その回は開きません。1分以上あけるのがおすすめです。</div>'
 +'<div class="bq-n bq-w">応募規約には、自動化された手段やプログラムによる参加を禁止・無効とするものがあります。各キャンペーンの規約を確かめて、自分の判断で使ってください。</div></div></div>';
 var q=function(i){return $('bq-'+i);},el=function(t,cl,x){var e=d.createElement(t);if(cl){e.className=cl;}if(x!=null){e.textContent=x;}return e;};
 function load(){var o=lget(QK,null);o=o&&typeof o==='object'?o:{};return {jobs:(Array.isArray(o.jobs)?o.jobs:[]).filter(function(j){return j&&j.id&&j.u&&isFinite(j.at)&&ST[j.st];}).slice(0,QMAX),run:o.run||null};}
@@ -150,9 +150,12 @@ function dgoal(s){if(s.g.sp&&s.it.p>0){return W.SPGOAL(s.g.sp,T());}return s.it.
 function rec(){var s=sel(),g=parseIn(q('goal').value);if(!s||!g){return null;}var K=calcL(s.it.u,msOf(g),s.g.sp?dms(msOf(g)-50):(s.it.o||s.g.o||g));return {t:dms(msOf(g)-K.L),L:K.L,why:K.why,g:g};}
 function useRec(){var r=rec();if(!r){return;}var a=next(r.t);q('d').value=jd2(a);q('t').value=r.t;manual=false;}
 function showRec(){var r=rec();q('rec').textContent=r?'おすすめの開く時刻 '+r.t+'（遅れ 約'+r.L+'msを想定）。根拠：'+r.why:'';}
-function vals(){var s=sel(),g=parseIn(q('goal').value),t=parseIn(q('t').value),a=at0(q('d').value,t),n=edit?1:Number(q('n').value),v=n>1?Number(q('v').value):0;if(!s){return {e:'賞品を選んでください（当選済みの賞品は選べません）'};}if(!g){return {e:'目標時刻は 00:00:00.000 の形で入れてください'};}if(a!==a){return {e:'開く日と、開く時刻（23:59:59.950 の形）を入れてください'};}if(!(n>=1&&n<=100&&n%1===0)){return {e:'回数は1〜100の整数にしてください'};}if(n>1&&(q('v').value===''||!(v>=0&&v<=864e5&&v%1===0))){return {e:'間隔は0〜86400000の整数（ミリ秒）にしてください'};}return {s:s,g:g,at:a,n:n,v:v};}
-function pv(){var n=Number(q('n').value);q('gw').hidden=q('ps').hidden=!!edit||!(n>1);q('rp').hidden=!!edit;var x=vals();if(x.e){q('pv').textContent=x.e;return;}var t=full(x.at)+(x.n>1?' 〜 '+full(x.at+(x.n-1)*x.v):'')+'／'+x.n+'件'+(x.s.it.p?'・合計'+x.s.it.p*x.n+'pt':'');if(x.n>1&&x.v<LGAP){t+='。間隔が15秒より短いため、本番で開けるのは一部だけです';}else if(x.n>1&&!x.s.it.multi){t+='。1回しか当たらない賞品です。当たりを記録すると、残りは開きません';}q('pv').textContent=t;}
+function vals(){var s=sel(),g=parseIn(q('goal').value),t=parseIn(q('t').value),a=at0(q('d').value,t),n=edit?1:Number(q('n').value),v=n>1?Number(q('v').value):0;if(!s){return {e:'賞品を選んでください（当選済みの賞品は選べません）'};}if(!g){return {e:'目標時刻は 00:00:00.000 の形で入れてください'};}if(a!==a){return {e:'開く日と、開く時刻（23:59:59.950 の形）を入れてください'};}if(!(n>=1&&n<=100&&n%1===0)){return {e:'回数は1〜100の整数にしてください'};}if(n>1&&(q('v').value===''||!(v>=LGAP&&v<=864e5&&v%1===0))){return {e:'間隔は15000（15秒）〜86400000の整数（ミリ秒）にしてください'};}return {s:s,g:g,at:a,n:n,v:v};}
+function pv(){var n=Number(q('n').value);q('gw').hidden=q('ps').hidden=!!edit||!(n>1);q('rp').hidden=!!edit;var x=vals();if(x.e){q('pv').textContent=x.e;return;}var t=full(x.at)+(x.n>1?' 〜 '+full(x.at+(x.n-1)*x.v):'')+'／'+x.n+'件'+(x.s.it.p?'・合計'+x.s.it.p*x.n+'pt':'');var cl=clash(x);if(cl){t+='。'+clashMsg(cl);}else if(x.n>1&&!x.s.it.multi){t+='。1回しか当たらない賞品です。当たりを記録すると、残りは開きません';}q('pv').textContent=t;}
 function prize(){var s=sel();if(s){q('goal').value=dgoal(s);useRec();}showRec();pv();}
+/* 15秒より近い予約は登録させない（1つの画面で開けるのは1ページだけのため） */
+function clash(x){return Q.jobs.filter(function(j){var t=j.st==='queued'&&j.id!==edit?j.at:j.st==='opened'?j.act:null;if(!t){return false;}for(var i=0;i<x.n;i++){if(Math.abs(x.at+i*x.v-t)<LGAP){return true;}}return false;})[0];}
+function clashMsg(j){return full(j.st==='opened'?j.act:j.at)+' の予約と15秒未満しかあいていないため、登録できません';}
 /* 本番で開けるかどうか（前に開く予約から LGAP 以上あいているか、当選済みでないか） */
 function plan(){var last=-1e15,ok=[],near=[],won=[];Q.jobs.filter(function(j){return j.st==='opened'&&j.act;}).forEach(function(j){last=Math.max(last,j.act);});sorted('queued').forEach(function(j){if(isWon(j)){won.push(j);}else if(j.at-last<LGAP){near.push(j);}else{ok.push(j);last=j.at;}});return {ok:ok,near:near,won:won};}
 function sorted(st){return Q.jobs.filter(function(j){return !st||j.st===st;}).sort(function(a,b){return a.at-b.at||(a.no||0)-(b.no||0);});}
@@ -167,6 +170,7 @@ function ctl(){var w=Q.jobs.some(function(j){return j.st==='queued';}),R=!!run;q
 function startEdit(id){var j=Q.jobs.filter(function(x){return x.id===id&&x.st==='queued';})[0];if(!j||run){return;}var gi=-1,ii=-1;GS.forEach(function(g,a){g.items.forEach(function(it,b){if(it.u===j.u){gi=a;ii=b;}});});if(gi<0){q('ms').textContent='この賞品は今の一覧にないため編集できません。取り消して追加し直してください';return;}edit=id;q('g').value=gi;fill(gi,ii);q('goal').value=j.goal;q('d').value=jd2(j.at);q('t').value=jt(j.at);manual=true;q('ft').textContent='予約を編集';q('add').textContent='変更を保存';q('ue').hidden=false;q('fm').textContent='';showRec();pv();ctl();try{q('ft').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
 function endEdit(){edit=null;manual=false;q('ft').textContent='予約を追加';q('add').textContent='予約に追加';q('ue').hidden=true;prize();ctl();}
 function add(){if(run){return;}var x=vals();if(x.e){q('fm').textContent=x.e;return;}if(x.at<=T()){q('fm').textContent='過ぎた時刻は予約できません。開く日と時刻を確かめてください';return;}var b={g:x.s.g.g,n:x.s.it.n,u:x.s.it.u,p:+x.s.it.p||0,multi:x.s.it.multi?1:0,goal:x.g};
+var cl=clash(x);if(cl){q('fm').textContent=clashMsg(cl);return;}
 if(edit){var j=Q.jobs.filter(function(z){return z.id===edit&&z.st==='queued';})[0];if(j){Object.keys(b).forEach(function(k){j[k]=b[k];});j.at=x.at;}endEdit();save();draw();q('fm').textContent=j?'変更を保存しました':'この予約はもう待機中ではないため、変更できませんでした';return;}
 if(Q.jobs.length+x.n>QMAX){q('fm').textContent='予約は終わったものも含めて'+QMAX+'件までです。「終わった予約を消す」で空きを作ってください';return;}
 var bt=rid(),no=Q.jobs.reduce(function(m,z){return Math.max(m,z.no||0);},0);for(var i=0;i<x.n;i++){var z={id:rid()+i,bt:bt,no:++no,at:x.at+i*x.v,st:'queued'};Object.keys(b).forEach(function(k){z[k]=b[k];});
